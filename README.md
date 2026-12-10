@@ -1,21 +1,57 @@
-# weather-api-de-project
+# Weather API Data Pipeline
 
-## End-to-End Data pipeline from API to Dashboard
-<img width="1132" height="334" alt="image" src="https://github.com/user-attachments/assets/82c8daa1-e903-49d2-a147-64834030afc6" />
+This project pulls current weather data from the Weatherstack API, stores the response in PostgreSQL, and uses Airflow to schedule ingestion and dbt to transform the data.
 
-This project demostrates a fully automated, containerized data pipeline that extracts, transforms, and visualizes live weather data in neal real-time. The architecture is designed to run entirely on an external server layer using **Docker**, ensuring that no tools are installed directly on the host operating system.
+The goal was to build a pipeline that takes data from an external API and makes it easier to query and analyze.
 
-## Project Architecture
+## Tools
 
-The data flow follows a modern data stack pattern:
-1. **Extract** : A Python script retrieves weather data from the Weatherstack API.
-2. **Orchestrate** : Apache Airflow schedules and manages the data ingestion tasks.
-3. **Load** : Raw data is stored in a PostgreSQL database.
-4. **Transform** : dbt (Data Build Tool) cleans and models the raw data into analytics-ready tables (staging and marts).
-5. **Visualize** : Apache Superset connects to Postgres to display weather trends (e.g., temperature and wind speed) via interactive dashboards.
+- Python – API requests and data loading
+- PostgreSQL – storing weather records
+- Apache Airflow – scheduling and orchestration
+- dbt – SQL transformations
+- Docker – running the services
+- Apache Superset – data exploration and visualization
 
-## Key Features
-1. **Data Deduplication**: dbt models include logic to remove duplicate weather records based on timeframes.
-2. **Automated Scheduling**: Airflow DAGs are configured to ingest data and trigger dbt transformations every 1 to 5 minutes.
-3. **Persistent Storage**: Docker volumes ensure that database records and configurations persist even if the containers are stopped or removed.
-4. **Production-Ready Vision**: The setup is designed for portability, allowing it to be easily moved to a production server.
+## How it works
+
+1. Python requests current weather data from the Weatherstack API.
+2. The response is loaded into a PostgreSQL table.
+3. Airflow runs the ingestion and transformation workflow on a scheduled basis.
+4. dbt cleans the raw records and builds reporting models.
+5. The transformed data can be queried and explored in Superset.
+
+## dbt Models
+
+**Staging – `stg_weather_data`**
+
+Prepares the raw weather records and handles duplicate observations.
+
+**Mart – `daily_average`**
+
+Calculates daily average temperature and wind speed for each city.
+
+**Mart – `weather_report`**
+
+Provides weather observations in a format suitable for reporting.
+
+## Project Structure
+
+```text
+airflow/       Airflow DAG
+api-request/   API extraction and database loading
+dbt/           dbt models and configuration
+docker/        Docker-related configuration
+docker-compose.yml
+```
+
+## Running the project
+
+The project uses Docker Compose to manage its services. A Weatherstack API key and the required database and service configurations must be provided locally before running it.
+
+## What I'm working on next
+
+- Moving credentials into environment variables
+- Improving error handling for API requests
+- Adding dbt tests
+- Testing the complete workflow locally
